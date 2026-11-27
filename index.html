@@ -1,0 +1,38 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Opening in Obsidian…</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #1e1e1e; color: #ddd; display: grid; place-items: center; height: 100vh; margin: 0; }
+    .box { text-align: center; max-width: 420px; padding: 24px; }
+    a { color: #a78bfa; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <p id="status">Opening in Obsidian…</p>
+    <p id="fallback"></p>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const vault = params.get("vault") || "notes";
+    const filepath = params.get("filepath") || params.get("file");
+    const openmode = params.get("openmode") || "true";
+
+    if (!filepath) {
+      document.getElementById("status").textContent = "Missing ?filepath= parameter.";
+    } else {
+      const uriParams = new URLSearchParams({ vault, filepath, openmode });
+      const uri = `obsidian://adv-uri?${uriParams.toString()}`;
+      const a = document.createElement("a");
+      a.href = uri;
+      a.textContent = "Click here if Obsidian did not open automatically";
+      document.getElementById("fallback").appendChild(a);
+
+      window.location.href = uri;
+      setTimeout(() => window.close(), 600);
+    }
+  </script>
+</body>
+</html>
