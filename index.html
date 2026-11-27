@@ -5,14 +5,16 @@
   <title>Opening in Obsidian…</title>
   <style>
     body { font-family: system-ui, sans-serif; background: #1e1e1e; color: #ddd; display: grid; place-items: center; height: 100vh; margin: 0; }
-    .box { text-align: center; max-width: 420px; padding: 24px; }
+    .box { text-align: center; max-width: 440px; padding: 24px; }
     a { color: #a78bfa; word-break: break-all; }
+    .hint { color: #888; font-size: 0.9em; margin-top: 12px; }
   </style>
 </head>
 <body>
   <div class="box">
     <p id="status">Opening in Obsidian…</p>
     <p id="fallback"></p>
+    <p class="hint">This tab will close automatically once Obsidian takes focus.</p>
   </div>
   <script>
     const params = new URLSearchParams(window.location.search);
@@ -30,8 +32,20 @@
       a.textContent = "Click here if Obsidian did not open automatically";
       document.getElementById("fallback").appendChild(a);
 
+      // Close only after Obsidian actually steals focus (so the browser's
+      // "Always allow" dialog never gets cut off on first use).
+      let closed = false;
+      const closeTab = () => {
+        if (closed) return;
+        closed = true;
+        setTimeout(() => window.close(), 150);
+      };
+      window.addEventListener("blur", closeTab, { once: true });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) closeTab();
+      });
+
       window.location.href = uri;
-      setTimeout(() => window.close(), 600);
     }
   </script>
 </body>
