@@ -29,7 +29,9 @@
       a.href = uri;
       a.textContent = "Click here if Obsidian did not open automatically";
       document.getElementById("fallback").appendChild(a);
+
       window.location.href = uri;
+      setTimeout(() => window.close(), 500);
     }
   </script>
 </body>
